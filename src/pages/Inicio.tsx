@@ -4,18 +4,32 @@ import { useEstado } from '../store';
 import { abrirInstalacion, ocultarBannerInstalacion, puedeMostrarInstalacion, usePWA } from '../pwa';
 import {
   agruparPorDia,
-  calcularGastosPeriodos,
   claveMes,
   esMesActual,
   etiquetaSemana,
   filtrarPorPeriodo,
   formatMonto,
   mesActual,
+  nombreMes,
 } from '../format';
-import { ListaDias, NavMes, Vacio, useDeslizarMes } from '../ui';
-import type { Mes, Movimiento, Periodo } from '../types';
+import { ListaDias, NavMes, Segmentado, Vacio, useDeslizarMes } from '../ui';
+import type { Mes, Movimiento, Periodo, Tipo } from '../types';
 
-export function Inicio({ mes, setMes, onEditar, onBuscar }: { mes: Mes; setMes: (m: Mes) => void; onEditar: (m: Movimiento) => void; onBuscar: () => void }) {
+export function Inicio({
+  mes,
+  setMes,
+  tipo,
+  onTipo,
+  onEditar,
+  onBuscar,
+}: {
+  mes: Mes;
+  setMes: (m: Mes) => void;
+  tipo: Tipo;
+  onTipo: (t: Tipo) => void;
+  onEditar: (m: Movimiento) => void;
+  onBuscar: () => void;
+}) {
   const { movimientos, categorias } = useEstado();
   const pwa = usePWA();
   const [periodo, setPeriodo] = useState<Periodo>('mes');
@@ -24,20 +38,15 @@ export function Inicio({ mes, setMes, onEditar, onBuscar }: { mes: Mes; setMes: 
   const esAnioActual = mes.y === new Date().getFullYear();
   const catMap = useMemo(() => new Map(categorias.map((c) => [c.id, c])), [categorias]);
 
-  const { saldo, gastos, ingresos, egresos, dias } = useMemo(() => {
-    let saldo = 0, ingresos = 0, egresos = 0;
+  const { saldo, total, dias } = useMemo(() => {
+    let saldo = 0, total = 0;
     for (const m of movimientos) {
-      const k = m.fecha.slice(0, 7);
-      if (k <= clave) saldo += m.tipo === 'ingreso' ? m.monto : -m.monto; // saldo acumulado hasta el fin del mes visto
+      if (m.fecha.slice(0, 7) <= clave) saldo += m.tipo === 'ingreso' ? m.monto : -m.monto;
     }
-    const gastos = calcularGastosPeriodos(movimientos, mes);
-    const filtrados = filtrarPorPeriodo(movimientos, periodo, mes);
-    for (const m of filtrados) {
-      if (m.tipo === 'ingreso') ingresos += m.monto;
-      else egresos += m.monto;
-    }
-    return { saldo, gastos, ingresos, egresos, dias: agruparPorDia(filtrados) };
-  }, [movimientos, mes, clave, periodo]);
+    const filtrados = filtrarPorPeriodo(movimientos, periodo, mes, new Date(), tipo);
+    for (const m of filtrados) total += m.monto;
+    return { saldo, total, dias: agruparPorDia(filtrados) };
+  }, [movimientos, mes, clave, periodo, tipo]);
 
   const cambiarMes = (m: Mes) => {
     setMes(m);
@@ -45,12 +54,8 @@ export function Inicio({ mes, setMes, onEditar, onBuscar }: { mes: Mes; setMes: 
   };
 
   const elegirPeriodo = (p: Periodo) => {
-    if ((p === 'hoy' || p === 'semana') && !esMesActual(mes)) {
-      setMes(mesActual());
-      setPeriodo(p);
-      return;
-    }
-    setPeriodo((actual) => (actual === p && p !== 'mes' ? 'mes' : p));
+    if ((p === 'hoy' || p === 'semana') && !esMesActual(mes)) setMes(mesActual());
+    setPeriodo(p);
   };
 
   const deslizar = useDeslizarMes(mes, cambiarMes);
@@ -59,14 +64,24 @@ export function Inicio({ mes, setMes, onEditar, onBuscar }: { mes: Mes; setMes: 
     { id: 'hoy', label: 'Hoy' },
     { id: 'semana', label: 'Semana' },
     { id: 'mes', label: 'Mes' },
-    { id: 'anio', label: esAnioActual ? 'Año' : `Año ${mes.y}` },
+    { id: 'anio', label: esAnioActual ? 'Año' : String(mes.y) },
   ];
 
+  const etiquetaPeriodo =
+    periodo === 'hoy'
+      ? 'Hoy'
+      : periodo === 'semana'
+        ? etiquetaSemana()
+        : periodo === 'mes'
+          ? nombreMes(mes)
+          : String(mes.y);
+
+  const nombreTipo = tipo === 'egreso' ? 'egresos' : 'ingresos';
   const tituloVacio: Record<Periodo, string> = {
-    hoy: 'Sin movimientos hoy',
-    semana: 'Sin movimientos esta semana',
-    mes: 'Sin movimientos este mes',
-    anio: esAnioActual ? 'Sin movimientos este año' : `Sin movimientos en ${mes.y}`,
+    hoy: `Sin ${nombreTipo} hoy`,
+    semana: `Sin ${nombreTipo} esta semana`,
+    mes: `Sin ${nombreTipo} este mes`,
+    anio: esAnioActual ? `Sin ${nombreTipo} este año` : `Sin ${nombreTipo} en ${mes.y}`,
   };
 
   return (
@@ -96,46 +111,41 @@ export function Inicio({ mes, setMes, onEditar, onBuscar }: { mes: Mes; setMes: 
         </div>
       )}
 
-      <section class="resumen" key={clave}>
-        <span class="etiqueta">{esMesActual(mes) ? 'Saldo actual' : 'Saldo al cierre del mes'}</span>
-        <div class={`saldo num ${saldo < 0 ? 'negativo' : ''}`}>{formatMonto(saldo)}</div>
-        <div class="totales">
-          <div>
-            <span class="etiqueta"><i class="punto ingreso" />Ingresos</span>
-            <strong class="num">{formatMonto(ingresos)}</strong>
-          </div>
-          <div>
-            <span class="etiqueta"><i class="punto egreso" />Egresos</span>
-            <strong class="num">{formatMonto(egresos)}</strong>
-          </div>
+      <section class="inicio-panel">
+        <div class="saldo-linea">
+          <span class="etiqueta">{esMesActual(mes) ? 'Saldo actual' : 'Saldo al cierre'}</span>
+          <strong class={`saldo-valor num ${saldo < 0 ? 'negativo' : ''}`}>{formatMonto(saldo)}</strong>
         </div>
-      </section>
 
-      <section class="gastos-sec">
-        <header class="gastos-cab">
-          <span class="etiqueta"><i class="punto egreso" />Gastos</span>
-          {periodo !== 'mes' && (
-            <span class="gastos-filtro">
-              {periodo === 'hoy' ? 'Hoy' : periodo === 'semana' ? etiquetaSemana() : String(mes.y)}
-            </span>
-          )}
-        </header>
-        <div class="gastos-periodos" role="group" aria-label="Gastos por período">
-          {opcionesPeriodo.map(({ id, label }) => {
-            const monto = gastos[id];
-            const activo = periodo === id;
-            return (
-              <button
-                key={id}
-                class={`gasto-card ${activo ? 'activo' : ''} ${monto === 0 ? 'cero' : ''}`}
-                aria-pressed={activo}
-                onClick={() => elegirPeriodo(id)}
-              >
-                <span>{label}</span>
-                <strong class="num">{formatMonto(monto)}</strong>
-              </button>
-            );
-          })}
+        <Segmentado<Tipo>
+          clase={`seg-tipo seg-inicio ${tipo}`}
+          valor={tipo}
+          onCambio={onTipo}
+          opciones={[
+            { valor: 'egreso', texto: 'Egresos' },
+            { valor: 'ingreso', texto: 'Ingresos' },
+          ]}
+        />
+
+        <div class="periodos-barra" role="group" aria-label="Período">
+          {opcionesPeriodo.map(({ id, label }) => (
+            <button
+              key={id}
+              class={periodo === id ? 'activo' : ''}
+              aria-pressed={periodo === id}
+              onClick={() => elegirPeriodo(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div class="total-periodo">
+          <span class="etiqueta">
+            <i class={`punto ${tipo}`} />
+            {tipo === 'egreso' ? 'Egresos' : 'Ingresos'} · {etiquetaPeriodo}
+          </span>
+          <strong class={`num ${tipo}`}>{formatMonto(total)}</strong>
         </div>
       </section>
 

@@ -4,7 +4,6 @@ import {
   agruparPorDia,
   aplicarTecla,
   ayer,
-  calcularGastosPeriodos,
   claveMes,
   deCentavos,
   etiquetaCorta,
@@ -147,57 +146,40 @@ describe('períodos de gastos (hoy, semana, mes y año)', () => {
     expect(etiquetaSemana(new Date(2026, 11, 1, 12))).toBe('30 nov al 6 dic');
   });
 
-  it('suma solo egresos en calcularGastosPeriodos y respeta el mes visto', () => {
+  it('filtra por período y opcionalmente por tipo (egreso / ingreso)', () => {
     const movs: Movimiento[] = [
       { id: 'prev-year', tipo: 'egreso', monto: 9000, categoriaId: 'c1', fecha: '2025-12-31', nota: '', creado: 1, editado: 1 },
-      { id: 'jan', tipo: 'egreso', monto: 4000, categoriaId: 'c1', fecha: '2026-01-10', nota: '', creado: 2, editado: 2 },
+      { id: 'jan-out', tipo: 'egreso', monto: 4000, categoriaId: 'c1', fecha: '2026-01-10', nota: '', creado: 2, editado: 2 },
       { id: 'nov-in', tipo: 'ingreso', monto: 80000, categoriaId: 'c2', fecha: '2026-11-15', nota: '', creado: 3, editado: 3 },
       { id: 'dec-early', tipo: 'egreso', monto: 2000, categoriaId: 'c1', fecha: '2026-12-05', nota: '', creado: 4, editado: 4 },
       { id: 'mon', tipo: 'egreso', monto: 500, categoriaId: 'c1', fecha: '2026-12-21', nota: '', creado: 5, editado: 5 },
       { id: 'today-out', tipo: 'egreso', monto: 1000, categoriaId: 'c1', fecha: '2026-12-22', nota: '', creado: 6, editado: 6 },
       { id: 'today-in', tipo: 'ingreso', monto: 50000, categoriaId: 'c2', fecha: '2026-12-22', nota: '', creado: 7, editado: 7 },
     ];
-    const ref = new Date(2026, 11, 22, 12); // martes 22 dic 2026
-
-    expect(calcularGastosPeriodos(movs, { y: 2026, m: 11 }, ref)).toEqual({
-      hoy: 1000,
-      semana: 1500,
-      mes: 3500,
-      anio: 7500,
-    });
-
-    // Con mes distinto (enero 2026), mes y año reflejan 2026-01 y 2026; hoy/semana siguen en referencia
-    expect(calcularGastosPeriodos(movs, { y: 2026, m: 0 }, ref)).toEqual({
-      hoy: 1000,
-      semana: 1500,
-      mes: 4000,
-      anio: 7500,
-    });
-
-    // Con año anterior (diciembre 2025)
-    expect(calcularGastosPeriodos(movs, { y: 2025, m: 11 }, ref)).toEqual({
-      hoy: 1000,
-      semana: 1500,
-      mes: 9000,
-      anio: 9000,
-    });
-  });
-
-  it('filtra ingresos y egresos por período en filtrarPorPeriodo', () => {
-    const movs: Movimiento[] = [
-      { id: 'prev-year', tipo: 'egreso', monto: 9000, categoriaId: 'c1', fecha: '2025-12-31', nota: '', creado: 1, editado: 1 },
-      { id: 'jan', tipo: 'egreso', monto: 4000, categoriaId: 'c1', fecha: '2026-01-10', nota: '', creado: 2, editado: 2 },
-      { id: 'dec-early', tipo: 'egreso', monto: 2000, categoriaId: 'c1', fecha: '2026-12-05', nota: '', creado: 3, editado: 3 },
-      { id: 'mon', tipo: 'egreso', monto: 500, categoriaId: 'c1', fecha: '2026-12-21', nota: '', creado: 4, editado: 4 },
-      { id: 'today-out', tipo: 'egreso', monto: 1000, categoriaId: 'c1', fecha: '2026-12-22', nota: '', creado: 5, editado: 5 },
-      { id: 'today-in', tipo: 'ingreso', monto: 50000, categoriaId: 'c2', fecha: '2026-12-22', nota: '', creado: 6, editado: 6 },
-    ];
     const ref = new Date(2026, 11, 22, 12);
     const mes = { y: 2026, m: 11 };
 
+    // Sin filtro de tipo (todos)
     expect(filtrarPorPeriodo(movs, 'hoy', mes, ref).map((m) => m.id)).toEqual(['today-out', 'today-in']);
     expect(filtrarPorPeriodo(movs, 'semana', mes, ref).map((m) => m.id)).toEqual(['mon', 'today-out', 'today-in']);
     expect(filtrarPorPeriodo(movs, 'mes', mes, ref).map((m) => m.id)).toEqual(['dec-early', 'mon', 'today-out', 'today-in']);
-    expect(filtrarPorPeriodo(movs, 'anio', mes, ref).map((m) => m.id)).toEqual(['jan', 'dec-early', 'mon', 'today-out', 'today-in']);
+    expect(filtrarPorPeriodo(movs, 'anio', mes, ref).map((m) => m.id)).toEqual(['jan-out', 'nov-in', 'dec-early', 'mon', 'today-out', 'today-in']);
+
+    // Filtrando solo egresos
+    expect(filtrarPorPeriodo(movs, 'hoy', mes, ref, 'egreso').map((m) => m.id)).toEqual(['today-out']);
+    expect(filtrarPorPeriodo(movs, 'semana', mes, ref, 'egreso').map((m) => m.id)).toEqual(['mon', 'today-out']);
+    expect(filtrarPorPeriodo(movs, 'mes', mes, ref, 'egreso').map((m) => m.id)).toEqual(['dec-early', 'mon', 'today-out']);
+    expect(filtrarPorPeriodo(movs, 'anio', mes, ref, 'egreso').map((m) => m.id)).toEqual(['jan-out', 'dec-early', 'mon', 'today-out']);
+
+    // Filtrando solo ingresos
+    expect(filtrarPorPeriodo(movs, 'hoy', mes, ref, 'ingreso').map((m) => m.id)).toEqual(['today-in']);
+    expect(filtrarPorPeriodo(movs, 'semana', mes, ref, 'ingreso').map((m) => m.id)).toEqual(['today-in']);
+    expect(filtrarPorPeriodo(movs, 'mes', mes, ref, 'ingreso').map((m) => m.id)).toEqual(['today-in']);
+    expect(filtrarPorPeriodo(movs, 'anio', mes, ref, 'ingreso').map((m) => m.id)).toEqual(['nov-in', 'today-in']);
+
+    // Mes / año distinto al actual
+    expect(filtrarPorPeriodo(movs, 'mes', { y: 2026, m: 0 }, ref, 'egreso').map((m) => m.id)).toEqual(['jan-out']);
+    expect(filtrarPorPeriodo(movs, 'anio', { y: 2025, m: 11 }, ref, 'egreso').map((m) => m.id)).toEqual(['prev-year']);
+    expect(filtrarPorPeriodo(movs, 'anio', { y: 2025, m: 11 }, ref, 'ingreso')).toEqual([]);
   });
 });
