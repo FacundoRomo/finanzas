@@ -1,5 +1,6 @@
 export type Tipo = 'ingreso' | 'egreso';
 export type Tema = 'auto' | 'claro' | 'oscuro';
+export type Periodo = 'hoy' | 'semana' | 'mes' | 'anio';
 
 export interface Movimiento {
   id: string;
