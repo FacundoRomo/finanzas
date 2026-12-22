@@ -169,14 +169,12 @@ h1, h2, h3, h4, p { margin: 0; }
 }
 .solapa {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 12px 14px;
-  border-radius: 16px;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 14px;
+  border-radius: 14px;
   background: var(--surface-2);
   border: 1.5px solid transparent;
-  text-align: left;
   min-width: 0;
   transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), box-shadow 0.18s var(--ease), transform 0.12s var(--ease);
 }
@@ -190,23 +188,12 @@ h1, h2, h3, h4, p { margin: 0; }
 .solapa-cab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: 7px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--text-2);
 }
 .solapa.activa .solapa-cab { color: var(--text); }
-.solapa-monto {
-  font-size: clamp(15px, 4.3vw, 18px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  opacity: 0.72;
-}
-.solapa.activa .solapa-monto { opacity: 1; }
 .escala-nav {
   display: flex;
   align-items: center;
