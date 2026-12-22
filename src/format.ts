@@ -1,4 +1,4 @@
-import type { Mes, Movimiento, Tipo } from './types';
+import type { Mes, Movimiento, Periodo, Tipo } from './types';
 
 const moneda = new Intl.NumberFormat('es-AR', {
   style: 'currency',
@@ -117,6 +117,73 @@ export function agruparPorDia(movs: Movimiento[]): Dia[] {
     d.neto += m.tipo === 'ingreso' ? m.monto : -m.monto;
   }
   return dias;
+}
+
+const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+/** Semana calendario de lunes a domingo que contiene a `referencia`. */
+export function rangoSemana(referencia = new Date()): { inicio: string; fin: string } {
+  const offset = (referencia.getDay() + 6) % 7; // 0 = lunes … 6 = domingo
+  const y = referencia.getFullYear();
+  const m = referencia.getMonth();
+  const d = referencia.getDate();
+  return {
+    inicio: aFecha(new Date(y, m, d - offset)),
+    fin: aFecha(new Date(y, m, d - offset + 6)),
+  };
+}
+
+export function etiquetaSemana(referencia = new Date()): string {
+  const { inicio, fin } = rangoSemana(referencia);
+  const di = parseFecha(inicio);
+  const df = parseFecha(fin);
+  if (di.getMonth() === df.getMonth() && di.getFullYear() === df.getFullYear()) {
+    return `${di.getDate()} al ${df.getDate()} ${MESES_CORTOS[df.getMonth()]}`;
+  }
+  return `${di.getDate()} ${MESES_CORTOS[di.getMonth()]} al ${df.getDate()} ${MESES_CORTOS[df.getMonth()]}`;
+}
+
+export function calcularGastosPeriodos(
+  movimientos: Movimiento[],
+  mes: Mes,
+  referencia = new Date(),
+): Record<Periodo, number> {
+  const fechaHoy = aFecha(referencia);
+  const { inicio, fin } = rangoSemana(referencia);
+  const kMes = claveMes(mes);
+  const kAnio = String(mes.y);
+  const res: Record<Periodo, number> = { hoy: 0, semana: 0, mes: 0, anio: 0 };
+
+  for (const m of movimientos) {
+    if (m.tipo !== 'egreso') continue;
+    if (m.fecha === fechaHoy) res.hoy += m.monto;
+    if (m.fecha >= inicio && m.fecha <= fin) res.semana += m.monto;
+    if (m.fecha.slice(0, 7) === kMes) res.mes += m.monto;
+    if (m.fecha.slice(0, 4) === kAnio) res.anio += m.monto;
+  }
+  return res;
+}
+
+export function filtrarPorPeriodo(
+  movimientos: Movimiento[],
+  periodo: Periodo,
+  mes: Mes,
+  referencia = new Date(),
+): Movimiento[] {
+  if (periodo === 'hoy') {
+    const fechaHoy = aFecha(referencia);
+    return movimientos.filter((m) => m.fecha === fechaHoy);
+  }
+  if (periodo === 'semana') {
+    const { inicio, fin } = rangoSemana(referencia);
+    return movimientos.filter((m) => m.fecha >= inicio && m.fecha <= fin);
+  }
+  if (periodo === 'mes') {
+    const kMes = claveMes(mes);
+    return movimientos.filter((m) => m.fecha.slice(0, 7) === kMes);
+  }
+  const kAnio = String(mes.y);
+  return movimientos.filter((m) => m.fecha.slice(0, 4) === kAnio);
 }
 
 export const normalizar = (s: string) =>
