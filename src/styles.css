@@ -749,6 +749,102 @@ h1, h2, h3, h4, p { margin: 0; }
   line-height: 1.4;
 }
 
+/* ================= Importar Excel ================= */
+.imp-pagina { padding-top: 4px; }
+.imp-pagina .grupo:first-child { margin-top: 10px; }
+.imp-archivo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  font-weight: 600;
+  font-size: 14.5px;
+  word-break: break-all;
+}
+.imp-archivo svg { color: var(--text-2); flex-shrink: 0; }
+.imp-hoja { margin-top: 10px; padding: 10px 14px; background: var(--surface); border-radius: var(--radio); box-shadow: var(--sombra); }
+.imp-resumen {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 4px 10px;
+}
+.imp-resumen strong { font-size: 15px; font-weight: 650; }
+.imp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.imp-chip {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ingreso) 14%, transparent);
+  color: var(--ingreso);
+}
+.imp-chip.muted {
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.imp-muestra .mov { cursor: default; }
+.imp-muestra .mov:active { background: transparent; }
+.imp-muestra li + li { border-top: 1px solid var(--borde); }
+.imp-vacio {
+  padding: 14px;
+  border-radius: var(--radio);
+  background: var(--surface);
+  box-shadow: var(--sombra);
+  font-size: 14px;
+  color: var(--text-2);
+}
+.imp-campos { padding: 4px 14px; }
+.imp-campos > * + * { border-top: 1px solid var(--borde); }
+.imp-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.imp-check input { width: 18px; height: 18px; accent-color: var(--fab-bg); }
+.imp-fila-campo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.imp-fila-campo > span {
+  width: 82px;
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--text-2);
+}
+.campo-select {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border: 0;
+  outline: 0;
+  border-radius: var(--radio-s);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+.imp-seg { padding: 12px 0; display: flex; flex-direction: column; gap: 8px; }
+.imp-sub { font-size: 13px; color: var(--text-2); font-weight: 550; }
+.imp-alerta {
+  margin-top: 10px;
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--egreso);
+}
+
 /* ================= Aviso (toast) ================= */
 .aviso {
   position: fixed;

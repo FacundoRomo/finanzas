@@ -132,6 +132,28 @@ export const importarDatos = (categorias: Categoria[], movimientos: Movimiento[]
     actualizar({ categorias: ordenar(categorias), movimientos });
   }, 'No se pudo importar el backup.');
 
+export const importarMovimientos = (
+  nuevasCategorias: Categoria[],
+  nuevosMovimientos: Movimiento[],
+  modo: 'sumar' | 'reemplazar',
+) =>
+  seguro(async () => {
+    const categoriasFinales = ordenar([...estado.categorias, ...nuevasCategorias]);
+    if (modo === 'sumar') {
+      await db.agregarImportados(nuevasCategorias, nuevosMovimientos);
+      actualizar({
+        categorias: categoriasFinales,
+        movimientos: [...estado.movimientos, ...nuevosMovimientos],
+      });
+    } else {
+      await db.reemplazarTodo(categoriasFinales, nuevosMovimientos);
+      actualizar({
+        categorias: categoriasFinales,
+        movimientos: nuevosMovimientos,
+      });
+    }
+  }, 'No se pudo importar el archivo.');
+
 export function cambiarTema(tema: Tema) {
   guardarTema(tema);
   actualizar({ tema });
