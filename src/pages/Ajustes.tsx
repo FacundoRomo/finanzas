@@ -2,7 +2,8 @@ import { useRef, useState } from 'preact/hooks';
 import { ChevronRight, Download, FileSpreadsheet, RefreshCw, Shapes, Smartphone, Upload } from 'lucide-preact';
 import { avisar, cambiarTema, importarDatos, useEstado } from '../store';
 import { abrirInstalacion, aplicarActualizacion, puedeMostrarInstalacion, usePWA } from '../pwa';
-import { exportarCSV, exportarJSON, leerBackup } from '../backup';
+import { exportarJSON, leerBackup } from '../backup';
+import { exportarExcel } from '../excel';
 import { Dialogo, Segmentado } from '../ui';
 import { Categorias } from './Categorias';
 import type { Categoria, Movimiento, Tema } from '../types';
@@ -92,9 +93,9 @@ export function Ajustes() {
             <Upload size={20} />
             <span>Importar backup<small>Reemplaza los datos actuales</small></span>
           </button>
-          <button class="fila" onClick={() => { exportarCSV(categorias, movimientos); avisar('CSV exportado'); }} disabled={!movimientos.length}>
+          <button class="fila" onClick={() => { exportarExcel(categorias, movimientos); avisar('Excel exportado'); }} disabled={!movimientos.length}>
             <FileSpreadsheet size={20} />
-            <span>Exportar a Excel<small>Archivo .csv de movimientos</small></span>
+            <span>Exportar a Excel<small>Archivo .xlsx con movimientos y resúmenes</small></span>
           </button>
         </div>
         <input ref={archivo} type="file" accept=".json,application/json" hidden onChange={elegirArchivo} />
