@@ -15,12 +15,26 @@ export interface Estado {
 
 const CLAVE_TEMA = 'finanzas.tema';
 
+function leerTema(): Tema {
+  try {
+    const v = localStorage.getItem(CLAVE_TEMA);
+    if (v === 'auto' || v === 'claro' || v === 'oscuro') return v;
+  } catch {}
+  return 'auto';
+}
+
+function guardarTema(tema: Tema): void {
+  try {
+    localStorage.setItem(CLAVE_TEMA, tema);
+  } catch {}
+}
+
 let estado: Estado = {
   cargado: false,
   error: null,
   movimientos: [],
   categorias: [],
-  tema: (localStorage.getItem(CLAVE_TEMA) as Tema) || 'auto',
+  tema: leerTema(),
   aviso: null,
 };
 
@@ -101,14 +115,14 @@ export const guardarCategoria = (c: Categoria) =>
 export const borrarCategoria = (id: string, destino?: string) =>
   seguro(async () => {
     let movimientos = estado.movimientos;
+    let movidos: Movimiento[] = [];
     if (destino) {
       const ahora = Date.now();
-      const movidos = movimientos.filter((m) => m.categoriaId === id).map((m) => ({ ...m, categoriaId: destino, editado: ahora }));
-      if (movidos.length) await db.guardar('movimientos', movidos);
+      movidos = movimientos.filter((m) => m.categoriaId === id).map((m) => ({ ...m, categoriaId: destino, editado: ahora }));
       const porId = new Map(movidos.map((m) => [m.id, m]));
       movimientos = movimientos.map((m) => porId.get(m.id) ?? m);
     }
-    await db.borrar('categorias', id);
+    await db.borrarCategoriaConReasignacion(id, movidos);
     actualizar({ movimientos, categorias: estado.categorias.filter((c) => c.id !== id) });
   });
 
@@ -119,6 +133,6 @@ export const importarDatos = (categorias: Categoria[], movimientos: Movimiento[]
   }, 'No se pudo importar el backup.');
 
 export function cambiarTema(tema: Tema) {
-  localStorage.setItem(CLAVE_TEMA, tema);
+  guardarTema(tema);
   actualizar({ tema });
 }

@@ -9,17 +9,25 @@ import type { Categoria, Mes, Movimiento } from './types';
 
 const pila: { cerrar: () => void; porPop: boolean }[] = [];
 let ignorarPops = 0;
-window.addEventListener('popstate', () => {
-  if (ignorarPops > 0) {
-    ignorarPops--;
-    return;
-  }
-  const capa = pila.pop();
-  if (capa) {
-    capa.porPop = true;
-    capa.cerrar();
-  }
-});
+if (typeof window !== 'undefined') {
+  window.addEventListener('popstate', () => {
+    if (ignorarPops > 0) {
+      ignorarPops--;
+      return;
+    }
+    const capa = pila.pop();
+    if (capa) {
+      capa.porPop = true;
+      capa.cerrar();
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || pila.length === 0) return;
+    e.preventDefault();
+    pila[pila.length - 1].cerrar();
+  });
+}
 
 export function useAtras(cerrar: () => void) {
   const ref = useRef(cerrar);

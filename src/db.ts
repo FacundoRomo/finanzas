@@ -17,8 +17,21 @@ function abrir(): Promise<IDBDatabase> {
         if (!db.objectStoreNames.contains('categorias')) db.createObjectStore('categorias', { keyPath: 'id' });
         if (!db.objectStoreNames.contains('ajustes')) db.createObjectStore('ajustes', { keyPath: 'clave' });
       };
-      r.onsuccess = () => resolve(r.result);
-      r.onerror = () => reject(r.error);
+      r.onsuccess = () => {
+        const db = r.result;
+        db.onclose = () => {
+          conexion = null;
+        };
+        db.onversionchange = () => {
+          db.close();
+          conexion = null;
+        };
+        resolve(db);
+      };
+      r.onerror = () => {
+        conexion = null;
+        reject(r.error);
+      };
     });
   }
   return conexion;
@@ -80,5 +93,15 @@ export async function reemplazarTodo(categorias: Categoria[], movimientos: Movim
   categorias.forEach((c) => cs.put(c));
   movimientos.forEach((m) => ms.put(m));
   tx.objectStore('ajustes').put({ clave: 'inicializado', valor: true });
+  return completar(tx);
+}
+
+/** Reasigna movimientos (si los hay) y borra una categoría en una sola transacción. */
+export async function borrarCategoriaConReasignacion(id: string, movidos: Movimiento[]): Promise<void> {
+  const db = await abrir();
+  const tx = db.transaction(['categorias', 'movimientos'], 'readwrite');
+  const ms = tx.objectStore('movimientos');
+  for (const m of movidos) ms.put(m);
+  tx.objectStore('categorias').delete(id);
   return completar(tx);
 }

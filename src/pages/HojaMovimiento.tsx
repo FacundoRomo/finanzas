@@ -1,19 +1,11 @@
 import { useRef, useState } from 'preact/hooks';
 import { Calendar, Check, Delete, Trash, X } from 'lucide-preact';
 import { avisar, borrarMovimiento, guardarMovimiento, useEstado } from '../store';
-import { aCentavos, deCentavos, etiquetaCorta, mostrarTipeado, uid } from '../format';
+import { aCentavos, aplicarTecla, deCentavos, etiquetaCorta, mostrarTipeado, uid } from '../format';
 import { Dialogo, Hoja, IconoCat, Segmentado, SelectorFecha } from '../ui';
 import type { Movimiento, Tipo } from '../types';
 
 const TECLAS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', 'borrar'] as const;
-
-function aplicarTecla(s: string, k: string): string {
-  if (k === 'borrar') return s.slice(0, -1);
-  if (k === ',') return s.includes(',') ? s : (s || '0') + ',';
-  if (s.includes(',')) return s.split(',')[1].length >= 2 ? s : s + k;
-  if (s === '0') return k;
-  return s.length >= 11 ? s : s + k;
-}
 
 export function HojaMovimiento({ mov, fechaInicial, onCerrar }: { mov?: Movimiento; fechaInicial: string; onCerrar: () => void }) {
   const { categorias } = useEstado();
