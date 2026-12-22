@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { ChartPie, House, Plus, Settings, X } from 'lucide-preact';
+import { ChartPie, Check, EllipsisVertical, House, Plus, Settings, Share, Smartphone, SquarePlus, X } from 'lucide-preact';
 import { useEstado } from './store';
-import { aplicarActualizacion, descartarActualizacion, usePWA } from './pwa';
+import { aplicarActualizacion, cerrarGuiaInstalacion, descartarActualizacion, usePWA } from './pwa';
 import { fechaSugerida, mesActual } from './format';
+import { Hoja } from './ui';
 import { Inicio } from './pages/Inicio';
 import { Estadisticas } from './pages/Estadisticas';
 import { Ajustes } from './pages/Ajustes';
@@ -24,6 +25,68 @@ function useTema(tema: Tema) {
     mq.addEventListener('change', aplicar);
     return () => mq.removeEventListener('change', aplicar);
   }, [tema]);
+}
+
+function HojaInstalar({ esIOS, onCerrar }: { esIOS: boolean; onCerrar: () => void }) {
+  return (
+    <Hoja onCerrar={onCerrar} clase="hoja-instalar">
+      {(cerrar) => (
+        <>
+          <div class="instalar-cab">
+            <span class="instalar-icono" aria-hidden="true">
+              <Smartphone size={20} />
+            </span>
+            <h3>Instalar Finanzas</h3>
+            <button class="icon-btn" onClick={cerrar} aria-label="Cerrar">
+              <X size={20} />
+            </button>
+          </div>
+          <p class="instalar-desc">
+            Agregala a tu pantalla de inicio para abrirla en pantalla completa y usarla sin conexión.
+          </p>
+          <ol class="pasos-instalar">
+            {esIOS ? (
+              <>
+                <li>
+                  <span class="paso-icono" aria-hidden="true"><Share size={18} /></span>
+                  <span>Tocá el botón <strong>Compartir</strong> en la barra del navegador.</span>
+                </li>
+                <li>
+                  <span class="paso-icono" aria-hidden="true"><SquarePlus size={18} /></span>
+                  <span>Deslizá y elegí <strong>«Agregar a inicio»</strong>.</span>
+                </li>
+                <li>
+                  <span class="paso-icono" aria-hidden="true"><Check size={18} /></span>
+                  <span>Confirmá tocando <strong>Agregar</strong>.</span>
+                </li>
+              </>
+            ) : (
+              <>
+                <li>
+                  <span class="paso-icono" aria-hidden="true"><EllipsisVertical size={18} /></span>
+                  <span>Tocá el menú del navegador (<strong>⋮</strong>).</span>
+                </li>
+                <li>
+                  <span class="paso-icono" aria-hidden="true"><Smartphone size={18} /></span>
+                  <span>Elegí <strong>«Instalar aplicación»</strong> o <strong>«Agregar a la pantalla principal»</strong>.</span>
+                </li>
+                <li>
+                  <span class="paso-icono" aria-hidden="true"><Check size={18} /></span>
+                  <span>Confirmá tocando <strong>Instalar</strong>.</span>
+                </li>
+              </>
+            )}
+          </ol>
+          <p class="instalar-nota">
+            {esIOS
+              ? 'Si no ves la opción, abrí este enlace en Safari.'
+              : 'Si abriste el enlace desde WhatsApp u otra app, primero elegí «Abrir en Chrome».'}
+          </p>
+          <button class="btn-guardar" onClick={cerrar}>Entendido</button>
+        </>
+      )}
+    </Hoja>
+  );
 }
 
 export function App() {
@@ -92,6 +155,7 @@ export function App() {
 
       {buscando && <Buscar onCerrar={() => setBuscando(false)} onEditar={editar} />}
       {hoja && <HojaMovimiento mov={hoja.mov} fechaInicial={fechaSugerida(mes)} onCerrar={() => setHoja(null)} />}
+      {pwa.guiaInstalacionAbierta && <HojaInstalar esIOS={pwa.esIOS} onCerrar={cerrarGuiaInstalacion} />}
       {e.aviso && (
         <div class="aviso" key={e.aviso.id} role="status">
           {e.aviso.texto}

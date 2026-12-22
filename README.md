@@ -31,8 +31,7 @@ npm run icons       # Regenera los íconos PNG/SVG en public/
   npm run build && npm run preview
   ```
   Abrí la URL de `localhost` en el navegador (los Service Workers requieren `localhost` o **HTTPS**; una IP local por HTTP no permite instalar la app).
-- **En Android (Chrome):** abrí la app publicada y tocá **Instalar aplicación** desde el menú del navegador o desde **Ajustes → Aplicación**.
-- **En iPhone o iPad (Safari):** tocá **Compartir** y elegí **«Agregar a inicio»**.
+- **En celular (Android, iPhone o iPad):** al abrir la app desde el navegador aparece un botón **Instalar** directamente en **Inicio** (y siempre disponible en **Ajustes → Aplicación**). Si el navegador admite instalación directa se abre el diálogo nativo; si no (por ejemplo Safari en iOS, Firefox o un navegador interno), se muestra una guía paso a paso.
 
 ### Funcionalidades PWA incluidas
 

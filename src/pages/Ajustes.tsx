@@ -1,7 +1,7 @@
 import { useRef, useState } from 'preact/hooks';
 import { ChevronRight, Download, FileSpreadsheet, RefreshCw, Shapes, Smartphone, Upload } from 'lucide-preact';
 import { avisar, cambiarTema, importarDatos, useEstado } from '../store';
-import { aplicarActualizacion, instalarApp, usePWA } from '../pwa';
+import { abrirInstalacion, aplicarActualizacion, puedeMostrarInstalacion, usePWA } from '../pwa';
 import { exportarCSV, exportarJSON, leerBackup } from '../backup';
 import { Dialogo, Segmentado } from '../ui';
 import { Categorias } from './Categorias';
@@ -13,7 +13,8 @@ export function Ajustes() {
   const [verCategorias, setVerCategorias] = useState(false);
   const [aImportar, setAImportar] = useState<{ categorias: Categoria[]; movimientos: Movimiento[] } | null>(null);
   const archivo = useRef<HTMLInputElement>(null);
-  const mostrarSeccionApp = pwa.actualizacionDisponible || (!pwa.instalada && (pwa.puedeInstalar || pwa.esIOS));
+  const mostrarInstalar = puedeMostrarInstalacion(pwa);
+  const mostrarSeccionApp = pwa.actualizacionDisponible || mostrarInstalar;
 
   const elegirArchivo = async (e: Event) => {
     const input = e.currentTarget as HTMLInputElement;
@@ -56,17 +57,14 @@ export function Ajustes() {
                 <span>Actualizar versión<small>Hay una mejora lista para aplicar</small></span>
               </button>
             )}
-            {!pwa.instalada && pwa.puedeInstalar && (
-              <button class="fila" onClick={() => void instalarApp()}>
+            {mostrarInstalar && (
+              <button class="fila" onClick={() => void abrirInstalacion()}>
                 <Smartphone size={20} />
-                <span>Instalar aplicación<small>Agregala a tu pantalla de inicio</small></span>
+                <span>
+                  Instalar aplicación
+                  <small>{pwa.puedeInstalar ? 'Agregala a tu pantalla de inicio' : 'Ver cómo agregarla a tu pantalla de inicio'}</small>
+                </span>
               </button>
-            )}
-            {!pwa.instalada && !pwa.puedeInstalar && pwa.esIOS && (
-              <div class="fila fila-info">
-                <Smartphone size={20} />
-                <span>Instalar en iPhone o iPad<small>Tocá Compartir y elegí «Agregar a inicio»</small></span>
-              </div>
             )}
           </div>
         </section>
@@ -107,7 +105,9 @@ export function Ajustes() {
         <br />
         Hacé un backup de vez en cuando.
         <br />
-        <span class="pie-version">Finanzas 1.0 · {movimientos.length} movimientos{pwa.instalada ? ' · Instalada' : ''}</span>
+        <span class="pie-version">
+          Finanzas 1.0 · {movimientos.length === 1 ? '1 movimiento' : `${movimientos.length} movimientos`}{pwa.instalada ? ' · Instalada' : ''}
+        </span>
       </p>
 
       {verCategorias && <Categorias onCerrar={() => setVerCategorias(false)} />}
