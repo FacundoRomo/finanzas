@@ -119,7 +119,16 @@ export function agruparPorDia(movs: Movimiento[]): Dia[] {
   return dias;
 }
 
+export const MESES_CORTOS_CAP = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'] as const;
 const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+export const ESCALAS_PERIODO: readonly Periodo[] = ['hoy', 'semana', 'mes', 'anio'];
+
+export function moverPeriodo(periodo: Periodo, delta: -1 | 1): Periodo {
+  const i = ESCALAS_PERIODO.indexOf(periodo);
+  const next = Math.min(ESCALAS_PERIODO.length - 1, Math.max(0, i + delta));
+  return ESCALAS_PERIODO[next];
+}
 
 /** Semana calendario de lunes a domingo que contiene a `referencia`. */
 export function rangoSemana(referencia = new Date()): { inicio: string; fin: string } {
@@ -133,14 +142,30 @@ export function rangoSemana(referencia = new Date()): { inicio: string; fin: str
   };
 }
 
-export function etiquetaSemana(referencia = new Date()): string {
+export function etiquetaSemana(referencia = new Date(), ahora = new Date()): string {
   const { inicio, fin } = rangoSemana(referencia);
   const di = parseFecha(inicio);
   const df = parseFecha(fin);
+  const sufijoAnio = df.getFullYear() !== ahora.getFullYear() ? ` ${df.getFullYear()}` : '';
   if (di.getMonth() === df.getMonth() && di.getFullYear() === df.getFullYear()) {
-    return `${di.getDate()} al ${df.getDate()} ${MESES_CORTOS[df.getMonth()]}`;
+    return `${di.getDate()} al ${df.getDate()} ${MESES_CORTOS[df.getMonth()]}${sufijoAnio}`;
   }
-  return `${di.getDate()} ${MESES_CORTOS[di.getMonth()]} al ${df.getDate()} ${MESES_CORTOS[df.getMonth()]}`;
+  return `${di.getDate()} ${MESES_CORTOS[di.getMonth()]} al ${df.getDate()} ${MESES_CORTOS[df.getMonth()]}${sufijoAnio}`;
+}
+
+export function esPeriodoActual(periodo: Periodo, fechaRef: string, ahora = new Date()): boolean {
+  if (periodo === 'hoy') return fechaRef === aFecha(ahora);
+  if (periodo === 'semana') return rangoSemana(parseFecha(fechaRef)).inicio === rangoSemana(ahora).inicio;
+  if (periodo === 'mes') return fechaRef.slice(0, 7) === aFecha(ahora).slice(0, 7);
+  return fechaRef.slice(0, 4) === String(ahora.getFullYear());
+}
+
+export function calcularSaldoTotal(movimientos: Movimiento[], fechaCorte = hoy()): number {
+  let saldo = 0;
+  for (const m of movimientos) {
+    if (m.fecha <= fechaCorte) saldo += m.tipo === 'ingreso' ? m.monto : -m.monto;
+  }
+  return saldo;
 }
 
 export function filtrarPorPeriodo(
@@ -165,6 +190,23 @@ export function filtrarPorPeriodo(
   }
   const kAnio = String(mes.y);
   return base.filter((m) => m.fecha.slice(0, 4) === kAnio);
+}
+
+export function resumirPeriodo(
+  movimientos: Movimiento[],
+  periodo: Periodo,
+  fechaRef: string,
+): { ingresos: number; egresos: number; movimientos: Movimiento[] } {
+  const ref = parseFecha(fechaRef);
+  const mes: Mes = { y: ref.getFullYear(), m: ref.getMonth() };
+  const delPeriodo = filtrarPorPeriodo(movimientos, periodo, mes, ref);
+  let ingresos = 0;
+  let egresos = 0;
+  for (const m of delPeriodo) {
+    if (m.tipo === 'ingreso') ingresos += m.monto;
+    else egresos += m.monto;
+  }
+  return { ingresos, egresos, movimientos: delPeriodo };
 }
 
 export const normalizar = (s: string) =>

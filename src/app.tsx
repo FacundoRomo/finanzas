@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { ChartPie, Check, EllipsisVertical, House, Plus, Settings, Share, Smartphone, SquarePlus, X } from 'lucide-preact';
+import { ChartPie, Check, EllipsisVertical, House, Plus, Search, Settings, Share, Smartphone, SquarePlus, X } from 'lucide-preact';
 import { useEstado } from './store';
 import { aplicarActualizacion, cerrarGuiaInstalacion, descartarActualizacion, usePWA } from './pwa';
-import { fechaSugerida, mesActual } from './format';
+import { hoy, mesActual } from './format';
 import { Hoja } from './ui';
 import { Inicio } from './pages/Inicio';
 import { Estadisticas } from './pages/Estadisticas';
@@ -11,7 +11,7 @@ import { HojaMovimiento } from './pages/HojaMovimiento';
 import { Buscar } from './pages/Buscar';
 import type { Mes, Movimiento, Tema, Tipo } from './types';
 
-type Tab = 'inicio' | 'stats' | 'ajustes';
+type Tab = 'inicio' | 'buscar' | 'stats' | 'ajustes';
 
 function useTema(tema: Tema) {
   useEffect(() => {
@@ -94,9 +94,9 @@ export function App() {
   const pwa = usePWA();
   const [tab, setTab] = useState<Tab>('inicio');
   const [mes, setMes] = useState<Mes>(mesActual);
+  const [fechaRef, setFechaRef] = useState<string>(hoy);
   const [tipoInicio, setTipoInicio] = useState<Tipo>('egreso');
   const [hoja, setHoja] = useState<{ mov?: Movimiento } | null>(null);
-  const [buscando, setBuscando] = useState(false);
   const shortcutProcesado = useRef(false);
   useTema(e.tema);
 
@@ -132,14 +132,14 @@ export function App() {
       <main class="contenido">
         {tab === 'inicio' && (
           <Inicio
-            mes={mes}
-            setMes={setMes}
+            fechaRef={fechaRef}
+            setFechaRef={setFechaRef}
             tipo={tipoInicio}
             onTipo={setTipoInicio}
             onEditar={editar}
-            onBuscar={() => setBuscando(true)}
           />
         )}
+        {tab === 'buscar' && <Buscar onEditar={editar} />}
         {tab === 'stats' && <Estadisticas mes={mes} setMes={setMes} />}
         {tab === 'ajustes' && <Ajustes />}
       </main>
@@ -153,6 +153,7 @@ export function App() {
       <nav class="nav">
         {([
           ['inicio', House, 'Inicio'],
+          ['buscar', Search, 'Buscar'],
           ['stats', ChartPie, 'Estadísticas'],
           ['ajustes', Settings, 'Ajustes'],
         ] as const).map(([id, Icono, texto]) => (
@@ -163,11 +164,10 @@ export function App() {
         ))}
       </nav>
 
-      {buscando && <Buscar onCerrar={() => setBuscando(false)} onEditar={editar} />}
       {hoja && (
         <HojaMovimiento
           mov={hoja.mov}
-          fechaInicial={fechaSugerida(mes)}
+          fechaInicial={fechaRef}
           tipoInicial={tipoInicio}
           onCerrar={() => setHoja(null)}
         />

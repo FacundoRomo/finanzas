@@ -4,8 +4,10 @@ import {
   agruparPorDia,
   aplicarTecla,
   ayer,
+  calcularSaldoTotal,
   claveMes,
   deCentavos,
+  esPeriodoActual,
   etiquetaCorta,
   etiquetaDia,
   etiquetaSemana,
@@ -13,9 +15,11 @@ import {
   filtrarPorPeriodo,
   mostrarTipeado,
   moverMes,
+  moverPeriodo,
   nombreMes,
   normalizar,
   rangoSemana,
+  resumirPeriodo,
 } from './format';
 import type { Movimiento } from './types';
 
@@ -141,9 +145,13 @@ describe('períodos de gastos (hoy, semana, mes y año)', () => {
     expect(rangoSemana(new Date(2026, 11, 31, 12))).toEqual({ inicio: '2026-12-28', fin: '2027-01-03' });
   });
 
-  it('formatea etiquetaSemana dentro del mismo mes y cruzando meses', () => {
-    expect(etiquetaSemana(new Date(2026, 11, 22, 12))).toBe('21 al 27 dic');
-    expect(etiquetaSemana(new Date(2026, 11, 1, 12))).toBe('30 nov al 6 dic');
+  it('formatea etiquetaSemana dentro del mismo mes, cruzando meses y en otro año', () => {
+    const ahora = new Date(2026, 11, 22, 12);
+    expect(etiquetaSemana(new Date(2026, 11, 22, 12), ahora)).toBe('21 al 27 dic');
+    expect(etiquetaSemana(new Date(2026, 11, 1, 12), ahora)).toBe('30 nov al 6 dic');
+    expect(etiquetaSemana(new Date(2025, 11, 22, 12), ahora)).toBe('22 al 28 dic 2025');
+    expect(etiquetaSemana(new Date(2024, 11, 1, 12), ahora)).toBe('25 nov al 1 dic 2024');
+    expect(etiquetaSemana(new Date(2026, 11, 31, 12), ahora)).toBe('28 dic al 3 ene 2027');
   });
 
   it('filtra por período y opcionalmente por tipo (egreso / ingreso)', () => {
@@ -181,5 +189,109 @@ describe('períodos de gastos (hoy, semana, mes y año)', () => {
     expect(filtrarPorPeriodo(movs, 'mes', { y: 2026, m: 0 }, ref, 'egreso').map((m) => m.id)).toEqual(['jan-out']);
     expect(filtrarPorPeriodo(movs, 'anio', { y: 2025, m: 11 }, ref, 'egreso').map((m) => m.id)).toEqual(['prev-year']);
     expect(filtrarPorPeriodo(movs, 'anio', { y: 2025, m: 11 }, ref, 'ingreso')).toEqual([]);
+  });
+
+  it('mueve escalas con moverPeriodo frenando en los extremos sin dar la vuelta', () => {
+    expect(moverPeriodo('hoy', -1)).toBe('hoy');
+    expect(moverPeriodo('hoy', 1)).toBe('semana');
+    expect(moverPeriodo('semana', -1)).toBe('hoy');
+    expect(moverPeriodo('semana', 1)).toBe('mes');
+    expect(moverPeriodo('mes', -1)).toBe('semana');
+    expect(moverPeriodo('mes', 1)).toBe('anio');
+    expect(moverPeriodo('anio', -1)).toBe('mes');
+    expect(moverPeriodo('anio', 1)).toBe('anio');
+  });
+
+  it('evalúa esPeriodoActual en las 4 escalas para fechas actuales, pasadas y futuras', () => {
+    const ahora = new Date(2026, 11, 22, 12); // martes 22 dic 2026 (semana 21..27 dic)
+
+    expect(esPeriodoActual('hoy', '2026-12-22', ahora)).toBe(true);
+    expect(esPeriodoActual('hoy', '2026-12-21', ahora)).toBe(false);
+    expect(esPeriodoActual('hoy', '2026-12-23', ahora)).toBe(false);
+
+    expect(esPeriodoActual('semana', '2026-12-21', ahora)).toBe(true);
+    expect(esPeriodoActual('semana', '2026-12-27', ahora)).toBe(true);
+    expect(esPeriodoActual('semana', '2026-12-20', ahora)).toBe(false);
+    expect(esPeriodoActual('semana', '2026-12-28', ahora)).toBe(false);
+
+    expect(esPeriodoActual('mes', '2026-12-01', ahora)).toBe(true);
+    expect(esPeriodoActual('mes', '2026-12-31', ahora)).toBe(true);
+    expect(esPeriodoActual('mes', '2026-11-30', ahora)).toBe(false);
+    expect(esPeriodoActual('mes', '2027-01-01', ahora)).toBe(false);
+
+    expect(esPeriodoActual('anio', '2026-01-01', ahora)).toBe(true);
+    expect(esPeriodoActual('anio', '2026-12-31', ahora)).toBe(true);
+    expect(esPeriodoActual('anio', '2025-12-31', ahora)).toBe(false);
+    expect(esPeriodoActual('anio', '2027-01-01', ahora)).toBe(false);
+  });
+
+  it('calcula saldo total hasta fechaCorte excluyendo movimientos futuros y soportando saldo negativo', () => {
+    const movs: Movimiento[] = [
+      { id: '1', tipo: 'ingreso', monto: 50000, categoriaId: 'c2', fecha: '2025-01-10', nota: '', creado: 1, editado: 1 },
+      { id: '2', tipo: 'egreso', monto: 12000, categoriaId: 'c1', fecha: '2026-12-21', nota: '', creado: 2, editado: 2 },
+      { id: '3', tipo: 'egreso', monto: 8000, categoriaId: 'c1', fecha: '2026-12-22', nota: '', creado: 3, editado: 3 },
+      { id: '4', tipo: 'ingreso', monto: 99999, categoriaId: 'c2', fecha: '2026-12-23', nota: 'futuro', creado: 4, editado: 4 },
+    ];
+    expect(calcularSaldoTotal(movs, '2026-12-22')).toBe(30000);
+    expect(calcularSaldoTotal(movs, '2026-12-23')).toBe(129999);
+
+    const negativo: Movimiento[] = [
+      { id: 'a', tipo: 'ingreso', monto: 1000, categoriaId: 'c2', fecha: '2026-12-20', nota: '', creado: 1, editado: 1 },
+      { id: 'b', tipo: 'egreso', monto: 4500, categoriaId: 'c1', fecha: '2026-12-22', nota: '', creado: 2, editado: 2 },
+      { id: 'c', tipo: 'ingreso', monto: 10000, categoriaId: 'c2', fecha: '2026-12-25', nota: '', creado: 3, editado: 3 },
+    ];
+    expect(calcularSaldoTotal(negativo, '2026-12-22')).toBe(-3500);
+    expect(calcularSaldoTotal([], '2026-12-22')).toBe(0);
+  });
+
+  it('resume ingresos, egresos y movimientos con resumirPeriodo en las 4 escalas y fechas pasadas', () => {
+    const movs: Movimiento[] = [
+      { id: 'prev-year-in', tipo: 'ingreso', monto: 15000, categoriaId: 'c2', fecha: '2025-11-10', nota: '', creado: 1, editado: 1 },
+      { id: 'prev-year-out', tipo: 'egreso', monto: 9000, categoriaId: 'c1', fecha: '2025-12-31', nota: '', creado: 2, editado: 2 },
+      { id: 'jan-out', tipo: 'egreso', monto: 4000, categoriaId: 'c1', fecha: '2026-01-10', nota: '', creado: 3, editado: 3 },
+      { id: 'nov-in', tipo: 'ingreso', monto: 80000, categoriaId: 'c2', fecha: '2026-11-15', nota: '', creado: 4, editado: 4 },
+      { id: 'dec-early', tipo: 'egreso', monto: 2000, categoriaId: 'c1', fecha: '2026-12-05', nota: '', creado: 5, editado: 5 },
+      { id: 'mon', tipo: 'egreso', monto: 500, categoriaId: 'c1', fecha: '2026-12-21', nota: '', creado: 6, editado: 6 },
+      { id: 'today-out', tipo: 'egreso', monto: 1000, categoriaId: 'c1', fecha: '2026-12-22', nota: '', creado: 7, editado: 7 },
+      { id: 'today-in', tipo: 'ingreso', monto: 50000, categoriaId: 'c2', fecha: '2026-12-22', nota: '', creado: 8, editado: 8 },
+    ];
+
+    expect(resumirPeriodo(movs, 'hoy', '2026-12-22')).toEqual({
+      ingresos: 50000,
+      egresos: 1000,
+      movimientos: [movs[6], movs[7]],
+    });
+    expect(resumirPeriodo(movs, 'semana', '2026-12-22')).toEqual({
+      ingresos: 50000,
+      egresos: 1500,
+      movimientos: [movs[5], movs[6], movs[7]],
+    });
+    expect(resumirPeriodo(movs, 'mes', '2026-12-22')).toEqual({
+      ingresos: 50000,
+      egresos: 3500,
+      movimientos: [movs[4], movs[5], movs[6], movs[7]],
+    });
+    expect(resumirPeriodo(movs, 'anio', '2026-12-22')).toEqual({
+      ingresos: 130000,
+      egresos: 7500,
+      movimientos: [movs[2], movs[3], movs[4], movs[5], movs[6], movs[7]],
+    });
+
+    // Fechas pasadas (semana cruzando año, mes pasado y año pasado)
+    expect(resumirPeriodo(movs, 'semana', '2025-12-30')).toEqual({
+      ingresos: 0,
+      egresos: 9000,
+      movimientos: [movs[1]],
+    });
+    expect(resumirPeriodo(movs, 'mes', '2026-01-20')).toEqual({
+      ingresos: 0,
+      egresos: 4000,
+      movimientos: [movs[2]],
+    });
+    expect(resumirPeriodo(movs, 'anio', '2025-06-15')).toEqual({
+      ingresos: 15000,
+      egresos: 9000,
+      movimientos: [movs[0], movs[1]],
+    });
   });
 });
