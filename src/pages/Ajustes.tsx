@@ -1,6 +1,7 @@
 import { useRef, useState } from 'preact/hooks';
-import { ChevronRight, Download, FileSpreadsheet, Shapes, Upload } from 'lucide-preact';
+import { ChevronRight, Download, FileSpreadsheet, RefreshCw, Shapes, Smartphone, Upload } from 'lucide-preact';
 import { avisar, cambiarTema, importarDatos, useEstado } from '../store';
+import { abrirInstalacion, aplicarActualizacion, puedeMostrarInstalacion, usePWA } from '../pwa';
 import { exportarCSV, exportarJSON, leerBackup } from '../backup';
 import { Dialogo, Segmentado } from '../ui';
 import { Categorias } from './Categorias';
@@ -8,9 +9,12 @@ import type { Categoria, Movimiento, Tema } from '../types';
 
 export function Ajustes() {
   const { tema, categorias, movimientos } = useEstado();
+  const pwa = usePWA();
   const [verCategorias, setVerCategorias] = useState(false);
   const [aImportar, setAImportar] = useState<{ categorias: Categoria[]; movimientos: Movimiento[] } | null>(null);
   const archivo = useRef<HTMLInputElement>(null);
+  const mostrarInstalar = puedeMostrarInstalacion(pwa);
+  const mostrarSeccionApp = pwa.actualizacionDisponible || mostrarInstalar;
 
   const elegirArchivo = async (e: Event) => {
     const input = e.currentTarget as HTMLInputElement;
@@ -42,6 +46,29 @@ export function Ajustes() {
           ]}
         />
       </section>
+
+      {mostrarSeccionApp && (
+        <section class="grupo">
+          <h2>Aplicación</h2>
+          <div class="tarjeta">
+            {pwa.actualizacionDisponible && (
+              <button class="fila" onClick={aplicarActualizacion}>
+                <RefreshCw size={20} />
+                <span>Actualizar versión<small>Hay una mejora lista para aplicar</small></span>
+              </button>
+            )}
+            {mostrarInstalar && (
+              <button class="fila" onClick={() => void abrirInstalacion()}>
+                <Smartphone size={20} />
+                <span>
+                  Instalar aplicación
+                  <small>{pwa.puedeInstalar ? 'Agregala a tu pantalla de inicio' : 'Ver cómo agregarla a tu pantalla de inicio'}</small>
+                </span>
+              </button>
+            )}
+          </div>
+        </section>
+      )}
 
       <section class="grupo">
         <h2>Categorías</h2>
@@ -78,7 +105,9 @@ export function Ajustes() {
         <br />
         Hacé un backup de vez en cuando.
         <br />
-        <span class="pie-version">Finanzas 1.0 · {movimientos.length} movimientos</span>
+        <span class="pie-version">
+          Finanzas 1.0 · {movimientos.length === 1 ? '1 movimiento' : `${movimientos.length} movimientos`}{pwa.instalada ? ' · Instalada' : ''}
+        </span>
       </p>
 
       {verCategorias && <Categorias onCerrar={() => setVerCategorias(false)} />}

@@ -4,16 +4,25 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#0b0b0c" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Finanzas" />
     <meta name="description" content="Ingresos y egresos, simple y sin conexión." />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <title>Finanzas</title>
     <script>
-      // Aplica el tema antes de pintar para evitar parpadeos.
+      // Aplica el tema y theme-color antes de pintar para evitar parpadeos.
       (function () {
-        var t = localStorage.getItem('finanzas.tema') || 'auto';
+        var t = 'auto';
+        try {
+          t = localStorage.getItem('finanzas.tema') || 'auto';
+        } catch (e) {}
         var oscuro = t === 'oscuro' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.theme = oscuro ? 'dark' : 'light';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', oscuro ? '#0b0b0c' : '#f6f6f4');
       })();
     </script>
   </head>

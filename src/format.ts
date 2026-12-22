@@ -16,6 +16,11 @@ export const pad = (n: number) => String(n).padStart(2, '0');
 
 export const aFecha = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const hoy = () => aFecha(new Date());
+export function ayer(): string {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return aFecha(d);
+}
 
 export function parseFecha(f: string): Date {
   const [y, m, d] = f.split('-').map(Number);
@@ -53,21 +58,27 @@ const fmtCorto = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'shor
 const fmtCortoAnio = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export function etiquetaDia(f: string, conAnio = false): string {
-  const h = hoy();
-  const ayer = aFecha(new Date(Date.now() - 864e5));
-  if (f === h) return 'Hoy';
-  if (f === ayer) return 'Ayer';
+  if (f === hoy()) return 'Hoy';
+  if (f === ayer()) return 'Ayer';
   return capitalizar((conAnio ? fmtDiaAnio : fmtDia).format(parseFecha(f)));
 }
 
 export function etiquetaCorta(f: string): string {
   if (f === hoy()) return 'Hoy';
-  if (f === aFecha(new Date(Date.now() - 864e5))) return 'Ayer';
+  if (f === ayer()) return 'Ayer';
   const d = parseFecha(f);
   return (d.getFullYear() === new Date().getFullYear() ? fmtCorto : fmtCortoAnio).format(d).replace('.', '');
 }
 
 // ---------- Monto tipeado en el teclado ("1234,5") <-> centavos ----------
+
+export function aplicarTecla(s: string, k: string): string {
+  if (k === 'borrar') return s.slice(0, -1);
+  if (k === ',') return s.includes(',') ? s : (s || '0') + ',';
+  if (s.includes(',')) return s.split(',')[1].length >= 2 ? s : s + k;
+  if (s === '0') return k;
+  return s.length >= 11 ? s : s + k;
+}
 
 export function aCentavos(s: string): number {
   if (!s) return 0;

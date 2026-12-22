@@ -611,6 +611,144 @@ h1, h2, h3, h4, p { margin: 0; }
 .destino.activo { background: var(--surface-2); }
 .destino-check { margin-left: auto; }
 
+/* ================= Banner de actualización ================= */
+.banner-act {
+  position: fixed;
+  top: calc(var(--safe-t) + 12px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 16px;
+  background: var(--surface);
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  box-shadow: var(--sombra);
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+  max-width: calc(100vw - 24px);
+  animation: aparecer 0.25s var(--ease);
+}
+.banner-act-btn {
+  padding: 7px 14px;
+  border-radius: 12px;
+  background: var(--fab-bg);
+  color: var(--fab-fg);
+  font-size: 13px;
+  font-weight: 600;
+}
+.banner-act-btn:active { transform: scale(0.96); }
+.banner-act-cerrar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  flex-shrink: 0;
+}
+.banner-act-cerrar:active { background: var(--surface-2); }
+
+/* ================= Instalación PWA ================= */
+.banner-instalar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 4px;
+  padding: 10px 8px 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  animation: aparecer 0.25s var(--ease);
+}
+.instalar-icono {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--surface-2);
+  color: var(--text);
+}
+.instalar-texto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.instalar-texto strong {
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.instalar-texto small {
+  font-size: 12px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hoja-instalar { padding-top: 8px; }
+.instalar-cab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px -6px 10px 0;
+}
+.instalar-cab h3 {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.instalar-desc {
+  font-size: 14.5px;
+  color: var(--text-2);
+  margin-bottom: 16px;
+  line-height: 1.45;
+}
+.pasos-instalar {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pasos-instalar li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+.paso-icono {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.instalar-nota {
+  font-size: 13px;
+  color: var(--text-2);
+  margin: 0 2px 16px;
+  line-height: 1.4;
+}
+
 /* ================= Aviso (toast) ================= */
 .aviso {
   position: fixed;
