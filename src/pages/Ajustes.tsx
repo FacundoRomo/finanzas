@@ -1,11 +1,13 @@
 import { useRef, useState } from 'preact/hooks';
-import { ChevronRight, Download, FileSpreadsheet, RefreshCw, Shapes, Smartphone, Upload } from 'lucide-preact';
+import { ChevronRight, Download, FileSpreadsheet, FileUp, RefreshCw, Shapes, Smartphone, Upload } from 'lucide-preact';
 import { avisar, cambiarTema, importarDatos, useEstado } from '../store';
 import { abrirInstalacion, aplicarActualizacion, puedeMostrarInstalacion, usePWA } from '../pwa';
 import { exportarJSON, leerBackup } from '../backup';
 import { exportarExcel } from '../excel';
+import { leerArchivoPlanilla, type ArchivoPlanilla } from '../importarExcel';
 import { Dialogo, Segmentado } from '../ui';
 import { Categorias } from './Categorias';
+import { ImportarExcel } from './ImportarExcel';
 import type { Categoria, Movimiento, Tema } from '../types';
 
 export function Ajustes() {
@@ -13,7 +15,9 @@ export function Ajustes() {
   const pwa = usePWA();
   const [verCategorias, setVerCategorias] = useState(false);
   const [aImportar, setAImportar] = useState<{ categorias: Categoria[]; movimientos: Movimiento[] } | null>(null);
+  const [excelAImportar, setExcelAImportar] = useState<ArchivoPlanilla | null>(null);
   const archivo = useRef<HTMLInputElement>(null);
+  const archivoExcel = useRef<HTMLInputElement>(null);
   const mostrarInstalar = puedeMostrarInstalacion(pwa);
   const mostrarSeccionApp = pwa.actualizacionDisponible || mostrarInstalar;
 
@@ -24,6 +28,18 @@ export function Ajustes() {
     if (!f) return;
     try {
       setAImportar(leerBackup(await f.text()));
+    } catch (err) {
+      avisar((err as Error).message);
+    }
+  };
+
+  const elegirExcel = async (e: Event) => {
+    const input = e.currentTarget as HTMLInputElement;
+    const f = input.files?.[0];
+    input.value = '';
+    if (!f) return;
+    try {
+      setExcelAImportar(await leerArchivoPlanilla(f.name, await f.arrayBuffer()));
     } catch (err) {
       avisar((err as Error).message);
     }
@@ -97,8 +113,19 @@ export function Ajustes() {
             <FileSpreadsheet size={20} />
             <span>Exportar a Excel<small>Archivo .xlsx con movimientos y resúmenes</small></span>
           </button>
+          <button class="fila" onClick={() => archivoExcel.current?.click()}>
+            <FileUp size={20} />
+            <span>Importar desde Excel<small>Archivo .xlsx o .csv de otra app</small></span>
+          </button>
         </div>
         <input ref={archivo} type="file" accept=".json,application/json" hidden onChange={elegirArchivo} />
+        <input
+          ref={archivoExcel}
+          type="file"
+          accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
+          hidden
+          onChange={elegirExcel}
+        />
       </section>
 
       <p class="pie">
@@ -112,6 +139,7 @@ export function Ajustes() {
       </p>
 
       {verCategorias && <Categorias onCerrar={() => setVerCategorias(false)} />}
+      {excelAImportar && <ImportarExcel archivo={excelAImportar} onCerrar={() => setExcelAImportar(null)} />}
       {aImportar && (
         <Dialogo
           titulo="¿Reemplazar todos los datos?"

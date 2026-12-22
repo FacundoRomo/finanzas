@@ -105,3 +105,14 @@ export async function borrarCategoriaConReasignacion(id: string, movidos: Movimi
   tx.objectStore('categorias').delete(id);
   return completar(tx);
 }
+
+/** Agrega categorías nuevas y movimientos importados en una sola transacción. */
+export async function agregarImportados(categorias: Categoria[], movimientos: Movimiento[]): Promise<void> {
+  const db = await abrir();
+  const tx = db.transaction(['categorias', 'movimientos'], 'readwrite');
+  const cs = tx.objectStore('categorias');
+  const ms = tx.objectStore('movimientos');
+  for (const c of categorias) cs.put(c);
+  for (const m of movimientos) ms.put(m);
+  return completar(tx);
+}

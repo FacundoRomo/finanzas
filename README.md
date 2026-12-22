@@ -38,7 +38,7 @@ npm run icons       # Regenera los íconos PNG/SVG en public/
 - Uso offline completo con precache automático de recursos y aviso al quedar lista sin conexión.
 - Detección de nuevas versiones (`registerType: 'prompt'`) con banner discreto para actualizar sin perder el control y chequeo al volver a la pestaña.
 - Acceso directo (`?nuevo=1`) en el ícono instalado para abrir directamente la hoja de nuevo movimiento.
-- Exportación/importación de backup en `.json` y exportación a Excel (`.xlsx`) con hojas de movimientos, resumen mensual y por categoría.
+- Exportación/importación de backup en `.json`, exportación a Excel (`.xlsx`) de 3 hojas e importación desde `.xlsx` o `.csv` con detección/ajuste de columnas y opción de sumar o reemplazar datos.
 
 ## Despliegue automático
 
