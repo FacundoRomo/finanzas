@@ -10,12 +10,12 @@ import {
   etiquetaCorta,
   etiquetaSemana,
   fechaSugerida,
+  filtrarPorPeriodo,
   formatMonto,
   hoy,
   moverPeriodo,
   nombreMes,
   parseFecha,
-  resumirPeriodo,
 } from '../format';
 import { ListaDias, SelectorFecha, SelectorMesAnio, Vacio, useDeslizarHorizontal } from '../ui';
 import type { Mes, Movimiento, Periodo, Tipo } from '../types';
@@ -50,13 +50,9 @@ export function Inicio({
   const refDate = useMemo(() => parseFecha(fechaRef), [fechaRef]);
   const mesRef = useMemo<Mes>(() => ({ y: refDate.getFullYear(), m: refDate.getMonth() }), [refDate]);
   const saldo = useMemo(() => calcularSaldoTotal(movimientos), [movimientos]);
-  const { ingresos, egresos, movimientos: delPeriodo } = useMemo(
-    () => resumirPeriodo(movimientos, periodo, fechaRef),
-    [movimientos, periodo, fechaRef],
-  );
   const dias = useMemo(
-    () => agruparPorDia(delPeriodo.filter((m) => m.tipo === tipo)),
-    [delPeriodo, tipo],
+    () => agruparPorDia(filtrarPorPeriodo(movimientos, periodo, mesRef, refDate, tipo)),
+    [movimientos, periodo, mesRef, refDate, tipo],
   );
 
   const deslizar = useDeslizarHorizontal(
@@ -124,7 +120,6 @@ export function Inicio({
               <i class="punto ingreso" />
               Ingreso
             </span>
-            <strong class="solapa-monto num ingreso">{formatMonto(ingresos)}</strong>
           </button>
           <button
             role="tab"
@@ -136,7 +131,6 @@ export function Inicio({
               <i class="punto egreso" />
               Egreso
             </span>
-            <strong class="solapa-monto num egreso">{formatMonto(egresos)}</strong>
           </button>
         </div>
 
