@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-preact';
 import { CATEGORIA_DESCONOCIDA, ICONOS } from './categorias';
-import { aFecha, etiquetaDia, esMesActual, formatConSigno, formatMonto, hoy, mesActual, moverMes, nombreMes, parseFecha, type Dia } from './format';
+import { aFecha, etiquetaDia, esMesActual, formatConSigno, formatMonto, hoy, mesActual, MESES_CORTOS_CAP, moverMes, nombreMes, parseFecha, type Dia } from './format';
 import type { Categoria, Mes, Movimiento } from './types';
 
 // ---------- Botón "atrás" de Android: cierra la capa superior ----------
@@ -270,6 +270,148 @@ export function SelectorFecha({ valor, onElegir, onCerrar }: { valor: string; on
       </div>
     </div>
   );
+}
+
+export function SelectorMesAnio({
+  modo,
+  valor,
+  onElegir,
+  onHoy,
+  onCerrar,
+}: {
+  modo: 'mes' | 'anio';
+  valor: Mes;
+  onElegir: (m: Mes) => void;
+  onHoy: () => void;
+  onCerrar: () => void;
+}) {
+  useAtras(onCerrar);
+  const [anio, setAnio] = useState(valor.y);
+  const actual = mesActual();
+  const inicio = Math.floor(anio / 12) * 12;
+  const anios = Array.from({ length: 12 }, (_, i) => inicio + i);
+
+  return (
+    <div class="capa">
+      <div class="velo" onClick={onCerrar} />
+      <div class="dialogo cal" role="dialog" aria-modal="true" aria-label={modo === 'mes' ? 'Elegir mes' : 'Elegir año'}>
+        {modo === 'mes' ? (
+          <>
+            <div class="cal-cab">
+              <button class="icon-btn" onClick={() => setAnio((a) => a - 1)} aria-label="Año anterior">
+                <ChevronLeft size={20} />
+              </button>
+              <span class="cal-titulo">{anio}</span>
+              <button class="icon-btn" onClick={() => setAnio((a) => a + 1)} aria-label="Año siguiente">
+                <ChevronRight size={20} />
+              </button>
+            </div>
+            <div class="meses-grilla">
+              {MESES_CORTOS_CAP.map((nombre, idx) => {
+                const activo = anio === valor.y && idx === valor.m;
+                const esHoy = anio === actual.y && idx === actual.m;
+                const clases = ['mes-op', activo ? 'activo' : '', esHoy ? 'hoy' : ''].filter(Boolean).join(' ');
+                return (
+                  <button
+                    key={nombre}
+                    class={clases}
+                    aria-pressed={activo}
+                    onClick={() => {
+                      onElegir({ y: anio, m: idx });
+                      onCerrar();
+                    }}
+                  >
+                    {nombre}
+                  </button>
+                );
+              })}
+            </div>
+            <div class="cal-pie">
+              <button
+                class="btn-texto fuerte"
+                onClick={() => {
+                  onHoy();
+                  onCerrar();
+                }}
+              >
+                Mes actual
+              </button>
+              <button class="btn-texto" onClick={onCerrar}>Cancelar</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div class="cal-cab">
+              <button class="icon-btn" onClick={() => setAnio((a) => a - 12)} aria-label="Años anteriores">
+                <ChevronLeft size={20} />
+              </button>
+              <span class="cal-titulo">{`${inicio} – ${inicio + 11}`}</span>
+              <button class="icon-btn" onClick={() => setAnio((a) => a + 12)} aria-label="Años siguientes">
+                <ChevronRight size={20} />
+              </button>
+            </div>
+            <div class="meses-grilla">
+              {anios.map((y) => {
+                const activo = y === valor.y;
+                const esHoy = y === actual.y;
+                const clases = ['mes-op', activo ? 'activo' : '', esHoy ? 'hoy' : ''].filter(Boolean).join(' ');
+                return (
+                  <button
+                    key={y}
+                    class={clases}
+                    aria-pressed={activo}
+                    onClick={() => {
+                      onElegir({ y, m: valor.m });
+                      onCerrar();
+                    }}
+                  >
+                    {y}
+                  </button>
+                );
+              })}
+            </div>
+            <div class="cal-pie">
+              <button
+                class="btn-texto fuerte"
+                onClick={() => {
+                  onHoy();
+                  onCerrar();
+                }}
+              >
+                Año actual
+              </button>
+              <button class="btn-texto" onClick={onCerrar}>Cancelar</button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Deslizar horizontalmente para disparar navegación anterior / siguiente. */
+export function useDeslizarHorizontal(onAnterior: () => void, onSiguiente: () => void) {
+  const inicio = useRef<{ x: number; y: number } | null>(null);
+  return {
+    onTouchStart: (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      inicio.current = { x: t.clientX, y: t.clientY };
+    },
+    onTouchEnd: (e: TouchEvent) => {
+      const s = inicio.current;
+      inicio.current = null;
+      if (!s) return;
+      const t = e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - s.x;
+      const dy = t.clientY - s.y;
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8) {
+        if (dx > 0) onAnterior();
+        else onSiguiente();
+      }
+    },
+  };
 }
 
 /** Deslizar horizontalmente para cambiar de mes. */
