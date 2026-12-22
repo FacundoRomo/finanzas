@@ -120,12 +120,7 @@ h1, h2, h3, h4, p { margin: 0; }
 }
 .navmes-hoy { font-size: 11px; font-weight: 500; color: var(--text-2); }
 
-/* ================= Resumen ================= */
-.resumen {
-  padding: 14px 4px 18px;
-  text-align: center;
-  animation: aparecer 0.35s var(--ease);
-}
+/* ================= Resumen compacto (Inicio) ================= */
 .etiqueta {
   font-size: 13px;
   color: var(--text-2);
@@ -134,82 +129,69 @@ h1, h2, h3, h4, p { margin: 0; }
   align-items: center;
   gap: 6px;
 }
-.saldo {
-  font-size: clamp(34px, 11vw, 46px);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  margin: 4px 0 18px;
-  word-break: break-all;
-}
-.saldo.negativo { color: var(--egreso); }
-.totales {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.totales > div {
-  background: var(--surface);
-  border-radius: var(--radio);
-  padding: 14px 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  box-shadow: var(--sombra);
-}
-.totales strong { font-size: 17px; font-weight: 650; word-break: break-all; }
 .punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c, currentColor); }
 .punto.ingreso { background: var(--ingreso); }
 .punto.egreso { background: var(--egreso); }
 
-/* ================= Gastos por período ================= */
-.gastos-sec { margin-bottom: 20px; }
-.gastos-cab {
+.inicio-panel {
   display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 0 18px;
+  animation: aparecer 0.25s var(--ease);
+}
+.saldo-linea {
+  display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  align-items: center;
-  padding: 0 6px 8px;
+  gap: 12px;
+  padding: 2px 4px;
+}
+.saldo-valor {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.saldo-valor.negativo { color: var(--egreso); }
+.seg-tipo.seg-inicio {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+}
+.periodos-barra {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface);
+  border-radius: 14px;
+  box-shadow: var(--sombra);
+}
+.periodos-barra button {
+  padding: 8px 4px;
+  border-radius: 10px;
   font-size: 13px;
   font-weight: 600;
   color: var(--text-2);
+  transition: background-color 0.15s, color 0.15s;
 }
-.gastos-filtro { font-size: 12px; font-weight: 500; color: var(--text-2); }
-.gastos-periodos {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+.periodos-barra button.activo {
+  background: var(--fab-bg);
+  color: var(--fab-fg);
 }
-.gasto-card {
-  background: var(--surface);
-  border-radius: 16px;
-  padding: 11px 13px;
+.total-periodo {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  text-align: left;
-  box-shadow: var(--sombra);
-  transition: box-shadow 0.15s var(--ease), transform 0.12s var(--ease);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 4px 0;
 }
-.gasto-card:active { transform: scale(0.98); }
-.gasto-card.activo {
-  box-shadow: inset 0 0 0 1.5px var(--text), var(--sombra);
+.total-periodo strong {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
 }
-.gasto-card span {
-  font-size: 12.5px;
-  color: var(--text-2);
-  font-weight: 550;
-}
-.gasto-card.activo span {
-  color: var(--text);
-  font-weight: 650;
-}
-.gasto-card strong {
-  font-size: 15.5px;
-  font-weight: 650;
-  word-break: break-all;
-}
-.gasto-card.cero strong { color: var(--text-3); }
 
 /* ================= Lista de movimientos ================= */
 .dia { margin-bottom: 18px; }

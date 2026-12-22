@@ -9,7 +9,7 @@ import { Estadisticas } from './pages/Estadisticas';
 import { Ajustes } from './pages/Ajustes';
 import { HojaMovimiento } from './pages/HojaMovimiento';
 import { Buscar } from './pages/Buscar';
-import type { Mes, Movimiento, Tema } from './types';
+import type { Mes, Movimiento, Tema, Tipo } from './types';
 
 type Tab = 'inicio' | 'stats' | 'ajustes';
 
@@ -94,6 +94,7 @@ export function App() {
   const pwa = usePWA();
   const [tab, setTab] = useState<Tab>('inicio');
   const [mes, setMes] = useState<Mes>(mesActual);
+  const [tipoInicio, setTipoInicio] = useState<Tipo>('egreso');
   const [hoja, setHoja] = useState<{ mov?: Movimiento } | null>(null);
   const [buscando, setBuscando] = useState(false);
   const shortcutProcesado = useRef(false);
@@ -129,7 +130,16 @@ export function App() {
       )}
 
       <main class="contenido">
-        {tab === 'inicio' && <Inicio mes={mes} setMes={setMes} onEditar={editar} onBuscar={() => setBuscando(true)} />}
+        {tab === 'inicio' && (
+          <Inicio
+            mes={mes}
+            setMes={setMes}
+            tipo={tipoInicio}
+            onTipo={setTipoInicio}
+            onEditar={editar}
+            onBuscar={() => setBuscando(true)}
+          />
+        )}
         {tab === 'stats' && <Estadisticas mes={mes} setMes={setMes} />}
         {tab === 'ajustes' && <Ajustes />}
       </main>
@@ -154,7 +164,14 @@ export function App() {
       </nav>
 
       {buscando && <Buscar onCerrar={() => setBuscando(false)} onEditar={editar} />}
-      {hoja && <HojaMovimiento mov={hoja.mov} fechaInicial={fechaSugerida(mes)} onCerrar={() => setHoja(null)} />}
+      {hoja && (
+        <HojaMovimiento
+          mov={hoja.mov}
+          fechaInicial={fechaSugerida(mes)}
+          tipoInicial={tipoInicio}
+          onCerrar={() => setHoja(null)}
+        />
+      )}
       {pwa.guiaInstalacionAbierta && <HojaInstalar esIOS={pwa.esIOS} onCerrar={cerrarGuiaInstalacion} />}
       {e.aviso && (
         <div class="aviso" key={e.aviso.id} role="status">

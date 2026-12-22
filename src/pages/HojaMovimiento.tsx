@@ -7,9 +7,19 @@ import type { Movimiento, Tipo } from '../types';
 
 const TECLAS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', 'borrar'] as const;
 
-export function HojaMovimiento({ mov, fechaInicial, onCerrar }: { mov?: Movimiento; fechaInicial: string; onCerrar: () => void }) {
+export function HojaMovimiento({
+  mov,
+  fechaInicial,
+  tipoInicial,
+  onCerrar,
+}: {
+  mov?: Movimiento;
+  fechaInicial: string;
+  tipoInicial?: Tipo;
+  onCerrar: () => void;
+}) {
   const { categorias } = useEstado();
-  const [tipo, setTipo] = useState<Tipo>(mov?.tipo ?? 'egreso');
+  const [tipo, setTipo] = useState<Tipo>(mov?.tipo ?? tipoInicial ?? 'egreso');
   const [monto, setMonto] = useState(mov ? deCentavos(mov.monto) : '');
   const [catId, setCatId] = useState(mov?.categoriaId ?? '');
   const [fecha, setFecha] = useState(mov?.fecha ?? fechaInicial);

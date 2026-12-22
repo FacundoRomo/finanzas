@@ -143,47 +143,28 @@ export function etiquetaSemana(referencia = new Date()): string {
   return `${di.getDate()} ${MESES_CORTOS[di.getMonth()]} al ${df.getDate()} ${MESES_CORTOS[df.getMonth()]}`;
 }
 
-export function calcularGastosPeriodos(
-  movimientos: Movimiento[],
-  mes: Mes,
-  referencia = new Date(),
-): Record<Periodo, number> {
-  const fechaHoy = aFecha(referencia);
-  const { inicio, fin } = rangoSemana(referencia);
-  const kMes = claveMes(mes);
-  const kAnio = String(mes.y);
-  const res: Record<Periodo, number> = { hoy: 0, semana: 0, mes: 0, anio: 0 };
-
-  for (const m of movimientos) {
-    if (m.tipo !== 'egreso') continue;
-    if (m.fecha === fechaHoy) res.hoy += m.monto;
-    if (m.fecha >= inicio && m.fecha <= fin) res.semana += m.monto;
-    if (m.fecha.slice(0, 7) === kMes) res.mes += m.monto;
-    if (m.fecha.slice(0, 4) === kAnio) res.anio += m.monto;
-  }
-  return res;
-}
-
 export function filtrarPorPeriodo(
   movimientos: Movimiento[],
   periodo: Periodo,
   mes: Mes,
   referencia = new Date(),
+  tipo?: Tipo,
 ): Movimiento[] {
+  const base = tipo ? movimientos.filter((m) => m.tipo === tipo) : movimientos;
   if (periodo === 'hoy') {
     const fechaHoy = aFecha(referencia);
-    return movimientos.filter((m) => m.fecha === fechaHoy);
+    return base.filter((m) => m.fecha === fechaHoy);
   }
   if (periodo === 'semana') {
     const { inicio, fin } = rangoSemana(referencia);
-    return movimientos.filter((m) => m.fecha >= inicio && m.fecha <= fin);
+    return base.filter((m) => m.fecha >= inicio && m.fecha <= fin);
   }
   if (periodo === 'mes') {
     const kMes = claveMes(mes);
-    return movimientos.filter((m) => m.fecha.slice(0, 7) === kMes);
+    return base.filter((m) => m.fecha.slice(0, 7) === kMes);
   }
   const kAnio = String(mes.y);
-  return movimientos.filter((m) => m.fecha.slice(0, 4) === kAnio);
+  return base.filter((m) => m.fecha.slice(0, 4) === kAnio);
 }
 
 export const normalizar = (s: string) =>
