@@ -27,20 +27,16 @@ const c = (id: string, tipo: Categoria['tipo'], nombre: string, icono: string, c
 
 export const CATEGORIAS_INICIALES: Categoria[] = [
   c('e-comida', 'egreso', 'Comida', 'utensils', '#F97316', 0),
-  c('e-super', 'egreso', 'Supermercado', 'cart', '#22C55E', 1),
-  c('e-transporte', 'egreso', 'Transporte', 'bus', '#3B82F6', 2),
-  c('e-hogar', 'egreso', 'Hogar', 'house', '#A855F7', 3),
-  c('e-servicios', 'egreso', 'Servicios', 'zap', '#EAB308', 4),
-  c('e-salud', 'egreso', 'Salud', 'heart', '#EF4444', 5),
-  c('e-ocio', 'egreso', 'Ocio', 'gamepad', '#EC4899', 6),
-  c('e-ropa', 'egreso', 'Ropa', 'shirt', '#06B6D4', 7),
-  c('e-educacion', 'egreso', 'Educación', 'education', '#6366F1', 8),
-  c('e-otros', 'egreso', 'Otros', 'otros', '#64748B', 9),
-  c('i-sueldo', 'ingreso', 'Sueldo', 'briefcase', '#22C55E', 0),
-  c('i-freelance', 'ingreso', 'Freelance', 'laptop', '#14B8A6', 1),
-  c('i-ventas', 'ingreso', 'Ventas', 'store', '#3B82F6', 2),
-  c('i-regalos', 'ingreso', 'Regalos', 'gift', '#EC4899', 3),
-  c('i-otros', 'ingreso', 'Otros', 'otros', '#64748B', 4),
+  c('e-transporte', 'egreso', 'Transporte', 'bus', '#3B82F6', 1),
+  c('e-hogar', 'egreso', 'Hogar', 'house', '#A855F7', 2),
+  c('e-salud', 'egreso', 'Salud', 'heart', '#EF4444', 3),
+  c('e-personal', 'egreso', 'Personal', 'sparkles', '#EC4899', 4),
+  c('e-educacion', 'egreso', 'Educación', 'education', '#6366F1', 5),
+  c('e-otros', 'egreso', 'Otros', 'otros', '#64748B', 6),
+  c('i-trabajo', 'ingreso', 'Trabajo', 'briefcase', '#22C55E', 0),
+  c('i-ventas', 'ingreso', 'Ventas', 'store', '#3B82F6', 1),
+  c('i-regalos', 'ingreso', 'Regalos', 'gift', '#EC4899', 2),
+  c('i-otros', 'ingreso', 'Otros', 'otros', '#64748B', 3),
 ];
 
 export const CATEGORIA_DESCONOCIDA: Categoria = c('?', 'egreso', 'Sin categoría', 'otros', '#64748B', 99);

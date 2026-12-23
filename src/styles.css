@@ -459,18 +459,18 @@ h1, h2, h3, h4, p { margin: 0; }
 
 .cat-grilla {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px 2px;
-  margin-bottom: 12px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px 6px;
+  margin-bottom: 14px;
 }
 .cat-op {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  padding: 6px 0 4px;
-  border-radius: 14px;
-  font-size: 11.5px;
+  gap: 6px;
+  padding: 6px 2px 4px;
+  border-radius: 16px;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--text-2);
   transition: background-color 0.15s, color 0.15s;
@@ -635,7 +635,7 @@ h1, h2, h3, h4, p { margin: 0; }
   transition: background-color 0.15s;
 }
 .fila:not(:disabled):active { background: var(--surface-2); }
-.fila > span { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.fila > span:not(.icat) { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .fila small { font-size: 12.5px; color: var(--text-2); font-weight: 400; margin-top: 1px; }
 .fila > svg:first-child { color: var(--text-2); flex-shrink: 0; }
 .fila-flecha { color: var(--text-3); flex-shrink: 0; }

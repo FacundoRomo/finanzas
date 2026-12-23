@@ -155,7 +155,7 @@ export function NavMes({ mes, setMes }: { mes: Mes; setMes: (m: Mes) => void }) 
 export function IconoCat({ cat, tam = 40 }: { cat: Categoria; tam?: number }) {
   const I = ICONOS[cat.icono] ?? ICONOS.otros;
   return (
-    <span class="icat" style={{ '--c': cat.color, width: tam, height: tam }}>
+    <span class="icat" style={{ '--c': cat.color, width: `${tam}px`, height: `${tam}px` }}>
       <I size={Math.round(tam * 0.48)} strokeWidth={2} />
     </span>
   );

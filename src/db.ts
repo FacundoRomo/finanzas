@@ -116,3 +116,21 @@ export async function agregarImportados(categorias: Categoria[], movimientos: Mo
   for (const m of movimientos) ms.put(m);
   return completar(tx);
 }
+
+/** Aplica la migración única de categorías y movimientos junto con su bandera en una sola transacción. */
+export async function aplicarMigracionCategorias(
+  modificadas: Categoria[],
+  eliminadas: string[],
+  movidos: Movimiento[],
+  claveBandera: string,
+): Promise<void> {
+  const db = await abrir();
+  const tx = db.transaction(['categorias', 'movimientos', 'ajustes'], 'readwrite');
+  const cs = tx.objectStore('categorias');
+  const ms = tx.objectStore('movimientos');
+  for (const c of modificadas) cs.put(c);
+  for (const id of eliminadas) cs.delete(id);
+  for (const m of movidos) ms.put(m);
+  tx.objectStore('ajustes').put({ clave: claveBandera, valor: true });
+  return completar(tx);
+}

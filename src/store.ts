@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import * as db from './db';
 import { CATEGORIAS_INICIALES } from './categorias';
+import { CLAVE_MIGRACION_CATS, unificarCategoriasSimilares } from './migracionCategorias';
 import type { Categoria, Movimiento, Tema } from './types';
 
 export interface Estado {
@@ -60,13 +61,26 @@ const ordenar = (cs: Categoria[]) => [...cs].sort((a, b) => a.orden - b.orden ||
 export async function iniciar() {
   try {
     let categorias = await db.obtenerTodos<Categoria>('categorias');
+    let movimientos = await db.obtenerTodos<Movimiento>('movimientos');
     const inicializado = await db.obtenerAjuste<boolean>('inicializado');
     if (!inicializado && categorias.length === 0) {
       categorias = CATEGORIAS_INICIALES.map((c) => ({ ...c }));
       await db.guardar('categorias', categorias);
       await db.guardarAjuste('inicializado', true);
+      await db.guardarAjuste(CLAVE_MIGRACION_CATS, true);
+    } else {
+      const migrado = await db.obtenerAjuste<boolean>(CLAVE_MIGRACION_CATS);
+      if (!migrado) {
+        const res = unificarCategoriasSimilares(categorias, movimientos);
+        if (res.huboCambios) {
+          await db.aplicarMigracionCategorias(res.modificadas, res.eliminadas, res.movidos, CLAVE_MIGRACION_CATS);
+          categorias = res.categorias;
+          movimientos = res.movimientos;
+        } else {
+          await db.guardarAjuste(CLAVE_MIGRACION_CATS, true);
+        }
+      }
     }
-    const movimientos = await db.obtenerTodos<Movimiento>('movimientos');
     actualizar({ cargado: true, movimientos, categorias: ordenar(categorias) });
     // Pide al navegador no borrar los datos aunque falte espacio.
     navigator.storage?.persist?.().catch(() => {});
