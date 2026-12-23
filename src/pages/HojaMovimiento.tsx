@@ -97,7 +97,7 @@ export function HojaMovimiento({
           <div class="cat-grilla">
             {cats.map((c) => (
               <button key={c.id} class={`cat-op ${c.id === catId ? 'activa' : ''}`} style={{ '--c': c.color }} onClick={() => setCatId(c.id)}>
-                <IconoCat cat={c} tam={44} />
+                <IconoCat cat={c} tam={56} />
                 <span>{c.nombre}</span>
               </button>
             ))}
